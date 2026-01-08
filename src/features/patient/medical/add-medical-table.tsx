@@ -16,12 +16,18 @@ import {
 import { reacter } from "../../../utils/react";
 import { CellGenericValueField } from "../common/cell-generic-value-field";
 import { AddLabs } from "../labs/add-labs";
+import { AddMedications } from "../medications/add-medications";
 
 export const AddMedicalTable = reacter(function AddMedicalTable(props: {
   app: AppModel;
-  variant: "labs";
+  variant: "labs" | "medications";
 }) {
   const patient = props.app.patient;
+
+  if (props.variant === "medications") {
+    return <AddMedicationsTable app={props.app} />;
+  }
+
   const model = useMemo(() => {
     const m = reactive(new AddLabs(patient.api, patient));
     m.initEmpty();
@@ -137,6 +143,117 @@ const UnitCell = reacter(function UnitCell({
       attr="measurement_unit"
       values={values}
       disabled={disabled}
+    />
+  );
+});
+
+const AddMedicationsTable = reacter(function AddMedicationsTable(props: {
+  app: AppModel;
+}) {
+  const patient = props.app.patient;
+  const model = useMemo(() => {
+    const m = reactive(new AddMedications(patient.api, patient));
+    m.initEmpty();
+    return m;
+  }, [patient]);
+
+  return (
+    <AddTable
+      model={model}
+      setAllDates="datetime"
+      columns={[
+        {
+          header: "Started",
+          mandatory: true,
+          cell: (item) => (
+            <CellDateField
+              model={item}
+              attr="medication_started"
+              type="datetime-local"
+            />
+          ),
+        },
+        {
+          header: "Ended",
+          cell: (item) => (
+            <CellDateField
+              model={item}
+              attr="medication_ended"
+              type="datetime-local"
+            />
+          ),
+        },
+        {
+          header: "Group",
+          mandatory: true,
+          cell: (item) => (
+            <CellSelectField
+              model={item}
+              attr="medication_group"
+              values={model.medicationGroups}
+              onChange={(newValue) => {
+                // When group changes, reset medication name to first option in that group
+                const medications = model.getMedicationsForGroup(String(newValue));
+                item.medication_name = medications[0];
+              }}
+            />
+          ),
+        },
+        {
+          header: "Name",
+          mandatory: true,
+          cell: (item) => (
+            <MedicationNameCell item={item} model={model} />
+          ),
+        },
+        {
+          header: "Dose",
+          mandatory: true,
+          cell: (item) => (
+            <CellTextField model={item} attr="medication_dose" type="number" />
+          ),
+        },
+        {
+          header: "Unit",
+          cell: (item) => (
+            <CellSelectField
+              model={item}
+              attr="medication_unit"
+              values={model.medicationUnits}
+            />
+          ),
+        },
+        {
+          header: "Comment",
+          cell: (item) => (
+            <CellTextField model={item} attr="comment" multiline="autosize" />
+          ),
+        },
+        {
+          header: "Remove",
+          cell: (item, index) => (
+            <CellRemoveButton index={index} model={model} />
+          ),
+        },
+      ]}
+    />
+  );
+});
+
+const MedicationNameCell = reacter(function MedicationNameCell({
+  item,
+  model,
+}: {
+  item: any;
+  model: AddMedications;
+}) {
+  const medications = model.getMedicationsForGroup(item.medication_group);
+  
+  return (
+    <CellSelectField
+      model={item}
+      attr="medication_name"
+      values={medications}
     />
   );
 });

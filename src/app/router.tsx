@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, RouteObject } from "react-router-dom";
 import { AccountRoute } from "../features/account/account-route";
 import { AddPatientRoute } from "../features/add-patient/add-patient-route";
 import { LabsTable } from "../features/patient/labs/labs-table";
+import { MedicationsTable } from "../features/patient/medications/medications-table";
 import { AddMedicalTable } from "../features/patient/medical/add-medical-table";
 import { PatientRoute } from "../features/patient/patient-route";
 import { SymptomsRoute } from "../features/patient/symptoms/symptoms-route";
@@ -58,6 +59,21 @@ export function createRouter(app: AppModel) {
                     {
                       path: "add",
                       element: <AddMedicalTable app={app} variant="labs" />,
+                      handle: { crumb: "Add", backButton: true },
+                    },
+                  ],
+                },
+                {
+                  path: "medications",
+                  handle: { crumb: "Medications" },
+                  children: [
+                    {
+                      index: true,
+                      element: <MedicationsTable app={app} />,
+                    },
+                    {
+                      path: "add",
+                      element: <AddMedicalTable app={app} variant="medications" />,
                       handle: { crumb: "Add", backButton: true },
                     },
                   ],
